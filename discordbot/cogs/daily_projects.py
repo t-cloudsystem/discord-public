@@ -70,13 +70,14 @@ class DailyProjects(commands.Cog):
 
         # projectsは新しい順に返される
         async for project in studio.projects(limit=studio.project_count):
-            try:
-                project_remixtree = await project.get_remixtree()
-                if project_remixtree.moderation_status == "notsafe":
-                    continue
-            except scapi.exception.ObjectNotFound:
-                # 一応そのまま流す（たぶんエラーの方が多い）
-                logger.warning(f"ステータス取得失敗 {project.id}")
+            # remixtreeは取得できなくなった
+            # try:
+            #     project_remixtree = await project.get_remixtree()
+            #     if project_remixtree.moderation_status == "notsafe":
+            #         continue
+            # except scapi.exception.ObjectNotFound:
+            #     # 一応そのまま流す（たぶんエラーの方が多い）
+            #     logger.warning(f"ステータス取得失敗 {project.id}")
 
             project_author: str = project.author.username
             if project_author not in applies:
@@ -126,14 +127,12 @@ class DailyProjects(commands.Cog):
         logger.debug(f"メッセージを送信しました: {message.id}")
 
         TODAY = datetime.datetime.now(JST).strftime("%Y/%m/%d")
-        await message.create_thread(name=TODAY+" 作品", reason=f"今日の作品(自動作成) {TODAY}")
+        await message.create_thread(name=TODAY + " 作品", reason=f"今日の作品(自動作成) {TODAY}")
         logger.debug("スレッドを作成しました")
 
-        requests.post(self.api_url, json={
-            "id": choiced_project.id,
-            "title": choiced_project.title,
-            "pass": self.api_pass
-        })
+        requests.post(
+            self.api_url, json={"id": choiced_project.id, "title": choiced_project.title, "pass": self.api_pass}
+        )
 
     @app_commands.command(name="admin_decide_daily_project", description="手動で今日の作品を選出します。")
     @limit_command(only_admin=True, only_cloudserver=True)
