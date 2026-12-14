@@ -83,7 +83,7 @@ def get_practice_result(message: discord.Message) -> discord.Embed:
 async def show_time(interaction: discord.Interaction, message: discord.Message):
     await interaction.response.send_message(
         embed=get_practice_result(message),
-        ephemeral=message.channel.id == int(os.environ.get("DISCORD_NEW_YEARS_RTA_CHANNELID")),
+        ephemeral=message.channel.id != int(os.environ.get("DISCORD_NEW_YEARS_RTA_CHANNELID")),
     )
 
 
